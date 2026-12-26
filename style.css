@@ -1,0 +1,77 @@
+/* SIFIR RUSH! - semua rupa permainan ada di sini.
+   Tukar warna dan fon di bahagian 1. Kod permainan (index.html) tidak perlu disentuh. */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap");
+
+/* 1. Warna dan fon */
+:root{
+  color-scheme:light;
+  --latar:#fff0f6; --kad:#fffdfe; --teks:#4a3560; --pudar:#735f88; --garis:#f3cfe3;
+  --utama:#cdb4f6; --utama-gelap:#6f4bb5; --kuning:#ffd97d;
+  --betul:#bdecc9; --salah:#ffb8c2; --teks-betul:#1f7a45; --teks-salah:#b8324f;
+  --butang-1:#ffd6e5; --butang-2:#cfe8ff; --butang-3:#d9f5d3; --butang-4:#fff0c2;
+  --fon:Fredoka,"Trebuchet MS",system-ui,sans-serif;
+}
+
+/* 2. Asas */
+body{background:var(--latar) radial-gradient(#ffdcec 2px,transparent 2.5px) 0 0/28px 28px;color:var(--teks);font:500 16px/1.45 var(--fon);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:560px;margin:0 auto;padding-block:20px 32px;display:flex;flex-direction:column;gap:14px}
+h1{font:700 clamp(2.6rem,13vw,4rem)/1 var(--fon);margin:0;text-align:center;color:var(--utama-gelap);text-shadow:3px 3px 0 #ffc2da}
+h2{font:700 1.5rem var(--fon);margin:0}
+p{margin:0}
+.card{background:var(--kad);border:3px solid var(--garis);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--pudar);font-size:.95rem}
+.err{color:var(--teks-salah);font-weight:700}
+
+/* 3. Butang dan kotak isian */
+button{font:700 1.1rem var(--fon);min-height:52px;border-radius:999px;border:3px solid var(--garis);background:var(--kad);color:var(--teks);cursor:pointer;padding:8px 14px;touch-action:manipulation}
+button:active{transform:scale(.96)}
+button.pri{background:var(--utama);border-color:var(--utama-gelap)}
+button.sel{border-color:var(--utama-gelap);background:var(--butang-1)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--utama-gelap);outline-offset:2px}
+input{font:700 1.1rem var(--fon);padding:12px 18px;border-radius:999px;border:3px solid var(--garis);background:#fff;color:var(--teks);width:100%;box-sizing:border-box}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+
+/* 4. Skrin soalan */
+.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:16px;background:#fff;border:2px solid var(--garis);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--kuning);transform-origin:left}
+.bar i.genting{background:var(--salah)}
+.soalan{font:700 clamp(3rem,17vw,5rem)/1.1 var(--fon);text-align:center;font-variant-numeric:tabular-nums}
+.pilih button{font:700 1.9rem var(--fon);min-height:66px}
+.pilih button:nth-child(1){background:var(--butang-1)}
+.pilih button:nth-child(2){background:var(--butang-2)}
+.pilih button:nth-child(3){background:var(--butang-3)}
+.pilih button:nth-child(4){background:var(--butang-4)}
+.pilih button.betul,button.betul{background:var(--betul);border-color:var(--teks-betul)}
+.pilih button.salah,button.salah{background:var(--salah);border-color:var(--teks-salah)}
+.papar{font:700 2.4rem var(--fon);text-align:center;border-bottom:5px solid var(--utama);min-height:1.5em}
+.nota{text-align:center;font-weight:700;min-height:1.5em}
+.nota.ok{color:var(--teks-betul)}
+.nota.silap{color:var(--teks-salah)}
+.besar{font:700 3.4rem var(--fon);text-align:center}
+
+/* 5. Ranking */
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{display:flex;gap:10px;align-items:baseline;font-variant-numeric:tabular-nums}
+li span{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* 6. Kumpulan objek (aras mudah) */
+.kumpulan{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.grp{border:2px dashed var(--utama);border-radius:14px;background:#fff;padding:5px;display:grid;grid-template-columns:repeat(3,auto);gap:3px;min-width:22px;min-height:22px;place-content:center}
+.grp:has(.dot:nth-child(2):last-child){grid-template-columns:repeat(2,auto)}
+.grp:has(.dot:nth-child(4):last-child){grid-template-columns:repeat(2,auto)}
+.grp:has(.dot:nth-child(7)){grid-template-columns:repeat(4,auto)}
+.dot{width:var(--saiz);height:var(--saiz);background:var(--warna);clip-path:var(--rupa)}
+.besar-saiz{--saiz:22px} .sederhana-saiz{--saiz:15px} .kecil{--saiz:10px}
+
+/* 7. Bentuk dan warna objek - bertukar setiap soalan */
+.bentuk-0{--warna:#ff8fb8;--rupa:polygon(50% 100%,8% 55%,0 32%,8% 12%,27% 4%,40% 9%,50% 22%,60% 9%,73% 4%,92% 12%,100% 32%,92% 55%)} /* hati */
+.bentuk-1{--warna:#f5b72e;--rupa:polygon(50% 0,63% 34%,100% 37%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 37%,37% 34%)} /* bintang */
+.bentuk-2{--warna:#6fb8f5;--rupa:circle(50%)} /* bulat */
+.bentuk-3{--warna:#6fcf8a;--rupa:polygon(50% 0,100% 100%,0 100%)} /* segi tiga */
+.bentuk-4{--warna:#b18cf0;--rupa:polygon(50% 0,100% 50%,50% 100%,0 50%)} /* berlian */
+.bentuk-5{--warna:#ff9f6e;--rupa:inset(4% round 25%)} /* segi empat */
+.bentuk-6{--warna:#4fcfc4;--rupa:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)} /* heksagon */
+.bentuk-7{--warna:#e87fd8;--rupa:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)} /* pentagon */
