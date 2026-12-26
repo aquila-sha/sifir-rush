@@ -154,9 +154,9 @@ function muatkan(){
 window.addEventListener("resize",muatkan);
 function menu(){
   cancelAnimationFrame(raf);clearTimeout(tmr);G=null;
-  const input=el("input",{id:"nama",maxLength:20,value:nama,placeholder:"Nama samaran",autocomplete:"off"});
+  const input=el("input",{id:"nama",maxLength:20,value:nama,placeholder:"Nama samaran",ariaLabel:"Nama pemain",autocomplete:"off"});
   input.oninput=()=>{nama=input.value};
-  const inKelas=el("input",{id:"kelas",maxLength:20,value:kelas,placeholder:"Contoh: 3 Bestari",autocomplete:"off"});
+  const inKelas=el("input",{id:"kelas",maxLength:20,value:kelas,placeholder:"Kelas (cth: 3 Bestari)",ariaLabel:"Kelas",autocomplete:"off"});
   inKelas.oninput=()=>{kelas=inKelas.value};
   const err=el("p",{className:"err"});
   const tabs=el("div",{className:"g3"});
