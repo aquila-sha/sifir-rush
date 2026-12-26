@@ -57,14 +57,13 @@ ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px
 li{display:flex;gap:10px;align-items:baseline;font-variant-numeric:tabular-nums}
 li span{flex:1;min-width:0;overflow-wrap:anywhere}
 
-/* 6. Kumpulan objek (aras mudah) */
-.kumpulan{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.grp{border:2px dashed var(--utama);border-radius:14px;background:#fff;padding:5px;display:grid;grid-template-columns:repeat(3,auto);gap:3px;min-width:22px;min-height:22px;place-content:center}
-.grp:has(.dot:nth-child(2):last-child){grid-template-columns:repeat(2,auto)}
-.grp:has(.dot:nth-child(4):last-child){grid-template-columns:repeat(2,auto)}
+/* 6. Kumpulan objek (aras mudah) - saiz objek (--saiz) dilaraskan sendiri mengikut skrin */
+.gambar{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+.kumpulan{flex:1;min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-content:safe center;gap:4px}
+.grp{border:2px dashed var(--utama);border-radius:12px;background:#fff;padding:calc(var(--saiz,16px)*.25);display:grid;grid-template-columns:repeat(3,auto);gap:calc(var(--saiz,16px)*.15);min-width:var(--saiz,16px);min-height:var(--saiz,16px);place-content:center}
+.grp:has(.dot:nth-child(2):last-child),.grp:has(.dot:nth-child(4):last-child){grid-template-columns:repeat(2,auto)}
 .grp:has(.dot:nth-child(7)){grid-template-columns:repeat(4,auto)}
-.dot{width:var(--saiz);height:var(--saiz);background:var(--warna);clip-path:var(--rupa)}
-.besar-saiz{--saiz:22px} .sederhana-saiz{--saiz:15px} .kecil{--saiz:10px}
+.dot{width:var(--saiz,16px);height:var(--saiz,16px);background:var(--warna);clip-path:var(--rupa)}
 
 /* 7. Bentuk dan warna objek - bertukar setiap soalan */
 .bentuk-0{--warna:#ff8fb8;--rupa:polygon(50% 100%,8% 55%,0 32%,8% 12%,27% 4%,40% 9%,50% 22%,60% 9%,73% 4%,92% 12%,100% 32%,92% 55%)} /* hati */
@@ -75,3 +74,54 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .bentuk-5{--warna:#ff9f6e;--rupa:inset(4% round 25%)} /* segi empat */
 .bentuk-6{--warna:#4fcfc4;--rupa:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)} /* heksagon */
 .bentuk-7{--warna:#e87fd8;--rupa:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)} /* pentagon */
+
+/* 8. Muat satu skrin tanpa skrol (telefon dan komputer) */
+html,body{height:100%;overflow:hidden}
+body{box-sizing:border-box}
+main{box-sizing:border-box;height:100%;overflow:auto;padding-block:clamp(6px,1.5vh,20px);gap:clamp(5px,1.2vh,14px);justify-content:safe center}
+main>*{flex-shrink:0}
+h1{font-size:clamp(2rem,min(13vw,8vh),4rem)}
+.card{gap:clamp(5px,1.1vh,10px);padding:clamp(8px,1.6vh,16px)}
+button{min-height:clamp(38px,6.4vh,52px);padding-block:2px}
+input{padding-block:clamp(5px,1.2vh,12px)}
+.tengah{text-align:center}
+.besar{font-size:clamp(2.2rem,8vh,3.4rem)}
+.hud{align-items:center}
+button.tutup{min-height:34px;width:38px;padding:0}
+main>.papan{flex:1 1 0;min-height:0;justify-content:center}
+.soalan{font-size:clamp(2rem,min(17vw,10vh),5rem)}
+.nota{margin:0;min-height:1.45em}
+.jawapan{display:flex;flex-direction:column;gap:4px}
+.pilih button{min-height:clamp(46px,9vh,66px)}
+.papar{font-size:clamp(1.6rem,5vh,2.4rem);line-height:1.2}
+.jawapan .g3{gap:6px}
+@media (max-height:620px){label,.jawapan .muted,.gambar>.muted{display:none}}
+/* telefon melintang: soalan di kiri, jawapan di kanan */
+@media (max-height:500px) and (orientation:landscape){
+  main:has(>.papan){display:grid;max-width:900px;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
+  main:has(>.papan)>.hud,main:has(>.papan)>.bar{grid-column:1/-1}
+  main>.papan{grid-column:1;grid-row:3/5}
+  main:has(>.papan)>.jawapan{grid-column:2;grid-row:3;align-self:center}
+  main:has(>.papan)>.nota{grid-column:2;grid-row:4}
+  .jawapan button{min-height:clamp(34px,10vh,56px)}
+  .g2,.jawapan .g3{gap:4px}
+}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g3 button{min-width:0;padding-inline:2px;font-size:clamp(.9rem,4vw,1.1rem)}
+.hud{flex-wrap:nowrap;font-size:clamp(.85rem,3.8vw,1rem);white-space:nowrap}
+
+/* 9. Gambar tamat level dan tamat permainan */
+.poster{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
+main>.poster{flex:1 1 0}
+.tamat{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+main>.tamat{flex:1 1 0}
+.tamat>.card{flex-shrink:0;gap:4px}
+.tamat .besar{font-size:clamp(1.8rem,6vh,3rem);line-height:1.1}
+.pecahan{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.tamat .muted{text-align:center}
+@media (max-height:500px) and (orientation:landscape){
+  main:has(>.tamat){max-width:900px}
+  .tamat{flex-direction:row}
+  .tamat>.poster{flex:1;height:100%}
+  .tamat>.card{flex:1;min-width:0;justify-content:center}
+}
