@@ -116,7 +116,8 @@ const GAMBAR={1:"1_dan_2",2:"1_dan_2",3:"3_dan_4",4:"3_dan_4",5:"5_dan_6",6:"5_d
 const failLevel=n=>"gambar/selesai_level_"+GAMBAR[n]+".png";
 [...new Set(Object.keys(GAMBAR).map(failLevel)),"gambar/game_over.png"].forEach(f=>{new Image().src=f}); // muat awal
 const imejLogo=()=>el("img",{src:"gambar/logo.png",alt:"Logo Sifir Rush!",className:"logo",onerror:e=>e.target.remove()});
-const gambarSkrin=(src,alt)=>el("img",{src,alt,className:"poster",onerror:e=>e.target.remove()});
+const gambarSkrin=(src,alt)=>el("img",{src,alt,className:"poster",onerror:e=>{const g=e.target;
+  if(!g.dataset.ruang&&src.includes("_")){g.dataset.ruang="1";g.src=src.replace(/_/g," ")}else g.remove()}});
 
 /* ---------- Bunyi (dijana oleh kod, tiada fail audio) ---------- */
 let audio, senyap=false;
