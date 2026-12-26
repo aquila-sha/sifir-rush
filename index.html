@@ -11,7 +11,9 @@
 <script>
 (()=>{
 const MASA=[30,25,20,15,10,8,6,5,4,3], HAD=[5,6,7,8,9,10,11,12,12,12];
-const NYAWA=3, SOALAN=10;
+const NYAWA=5, SOALAN=10;
+const MIN_MUDAH=10; // masa paling singkat (saat) untuk aras mudah
+const masaSoalan=(aras,level)=>aras==="mudah"?Math.max(MIN_MUDAH,MASA[level-1]):MASA[level-1];
 const BENTUK=8; // rupa setiap bentuk (.bentuk-0 hingga .bentuk-7) ada dalam style.css
 const ARAS={mudah:"Mudah",sederhana:"Sederhana",sukar:"Sukar"};
 const app=document.getElementById("app");
@@ -108,7 +110,46 @@ function kotakRanking(mula){
   return el("section",{className:"card"},el("h2",{textContent:"5 terbaik"}),tabs,list,nota);
 }
 
+/* ---------- Gambar (folder gambar/) ---------- */
+const GAMBAR={1:"1_dan_2",2:"1_dan_2",3:"3_dan_4",4:"3_dan_4",5:"5_dan_6",6:"5_dan_6",7:"7_dan_8",8:"7_dan_8",9:"9",10:"10"};
+const failLevel=n=>"gambar/selesai_level_"+GAMBAR[n]+".png";
+[...new Set(Object.keys(GAMBAR).map(failLevel)),"gambar/game_over.png"].forEach(f=>{new Image().src=f}); // muat awal
+const gambarSkrin=(src,alt)=>el("img",{src,alt,className:"poster",onerror:e=>e.target.remove()});
+
+/* ---------- Bunyi (dijana oleh kod, tiada fail audio) ---------- */
+let audio, senyap=false;
+try{senyap=localStorage.getItem("sr-senyap")==="1"}catch(e){}
+const LAGU={betul:[[660,0,.1],[990,.09,.15]],salah:[[220,0,.18],[165,.16,.28]],naik:[[523,0,.12],[659,.11,.12],[784,.22,.12],[1047,.33,.3]],
+  menang:[[523,0,.14],[659,.14,.14],[784,.28,.14],[1047,.42,.2],[784,.62,.12],[1047,.74,.45]],kalah:[[392,0,.22],[330,.22,.22],[262,.44,.45]]};
+function hidupkanBunyi(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
+function bunyi(nama){
+  if(senyap||!audio)return;
+  try{for(const [f,mula,lama] of LAGU[nama]){
+    const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+mula;
+    o.type=nama==="salah"?"sawtooth":"triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(nama==="salah"?.08:.18,t);g.gain.exponentialRampToValueAtTime(.001,t+lama);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+lama);
+  }}catch(e){}
+}
+function butangBunyi(cls){
+  const b=btn("",()=>{senyap=!senyap;try{localStorage.setItem("sr-senyap",senyap?"1":"0")}catch(e){}hidupkanBunyi();lukis();b.blur()},cls);
+  const lukis=()=>{b.textContent=(senyap?"🔇":"🔊")+(cls==="tutup"?"":senyap?" Bunyi ditutup":" Bunyi dibuka");b.setAttribute("aria-label",senyap?"Buka bunyi":"Tutup bunyi")};
+  lukis();return b;
+}
+
 /* ---------- Skrin ---------- */
+function skrinRanking(k,kembali){show(kotakRanking(k),btn("Kembali",kembali,"pri"))}
+// kecilkan objek sehingga semua kumpulan muat dalam ruang gambar
+function muatkan(){
+  const k=app.querySelector(".kumpulan");if(!k)return;
+  let kecil=2,besar=28;
+  while(kecil<besar){
+    const t=Math.ceil((kecil+besar)/2);k.style.setProperty("--saiz",t+"px");
+    if(k.scrollHeight<=k.clientHeight&&k.scrollWidth<=k.clientWidth)kecil=t;else besar=t-1;
+  }
+  k.style.setProperty("--saiz",kecil+"px");
+}
+window.addEventListener("resize",muatkan);
 function menu(){
   cancelAnimationFrame(raf);clearTimeout(tmr);G=null;
   const input=el("input",{id:"nama",maxLength:20,value:nama,placeholder:"Nama samaran",autocomplete:"off"});
@@ -128,44 +169,44 @@ function menu(){
     if(!kelas){err.textContent="Masukkan kelas dahulu.";inKelas.focus();return}
     try{localStorage.setItem("sr-nama",nama);localStorage.setItem("sr-kelas",kelas)}catch(e){}
     G={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),aras,nama,kelas,level:1,nyawa:NYAWA,betul:0,bonusLevel:0,bonusMasa:0,masa:0,dipakai:new Set(),bentuk:Math.random()*BENTUK|0};
+    hidupkanBunyi();
     if(SHEET)panggil("simpanPemain",rekodKini("Bermain")).catch(()=>{});
     mulaLevel();
   };
   input.onkeydown=inKelas.onkeydown=e=>{if(e.key==="Enter")mula()};
   show(el("h1",{textContent:"SIFIR RUSH!"}),
-    el("section",{className:"card"},el("label",{htmlFor:"nama",textContent:"Nama pemain"}),input,el("label",{htmlFor:"kelas",textContent:"Kelas"}),inKelas,err,tabs,info,btn("Mula bermain",mula,"pri"),
-      el("p",{className:"muted",textContent:"10 level, 10 soalan setiap level, "+NYAWA+" nyawa. Betul = 2 markah. Salah atau tamat masa = hilang 1 nyawa."})),
-    kotakRanking(aras));
+    el("section",{className:"card"},el("label",{htmlFor:"nama",textContent:"Nama pemain"}),input,el("label",{htmlFor:"kelas",textContent:"Kelas"}),inKelas,err,tabs,info,btn("Mula bermain",mula,"pri"),el("div",{className:"g2"},btn("🏆 5 terbaik",()=>skrinRanking(aras,menu)),butangBunyi()),
+      el("p",{className:"muted tengah",textContent:"10 level · 10 soalan · "+NYAWA+" nyawa · betul = 2 markah"})));
 }
 const jumlah=()=>G.betul*2+G.bonusLevel+Math.round(G.bonusMasa);
 
+function sediaSoalan(){G.soalan=janaSoalan(G.level,G.dipakai);G.i=0}
+const terangLevel=()=>"Sifir hingga "+HAD[G.level-1]+" · "+masaSoalan(G.aras,G.level)+" saat · Nyawa ❤️ "+G.nyawa;
 function mulaLevel(){
-  G.soalan=janaSoalan(G.level,G.dipakai);G.i=0;
-  const m=MASA[G.level-1];
+  sediaSoalan();
   show(el("section",{className:"card"},
     el("div",{className:"besar",textContent:"Level "+G.level}),
-    el("p",{className:"nota",textContent:"Sifir hingga "+HAD[G.level-1]+" · "+m+" saat setiap soalan · Nyawa "+"❤️".repeat(G.nyawa)}),
+    el("p",{className:"nota",textContent:terangLevel()}),
     btn("Sedia, mula!",tanya,"pri"),btn("Kembali ke menu",berhenti)));
 }
 function tanya(){
-  const [a,b]=G.soalan[G.i], had_=MASA[G.level-1], betul=a*b;
+  const [a,b]=G.soalan[G.i], had_=masaSoalan(G.aras,G.level), betul=a*b;
   let dikunci=false, taip="";
-  const fill=el("i"), saat=el("span"), nyawa=el("span",{textContent:"❤️".repeat(G.nyawa)}), markah=el("span");
+  const fill=el("i"), saat=el("span"), nyawa=el("span",{textContent:"❤️ "+G.nyawa}), markah=el("span");
   const kira=()=>markah.textContent="Markah "+jumlah();kira();
   const hud=el("div",{className:"hud"},el("span",{textContent:"Level "+G.level+" · "+(G.i+1)+"/"+SOALAN}),nyawa,markah,saat);
   const nota=el("p",{className:"nota"});nota.setAttribute("aria-live","polite");
   const q=el("div",{className:"soalan",textContent:a+" × "+b});
   let gambar=null, jawab, pad, papar;
   if(G.aras==="mudah"){
-    const saiz=Math.max(a,b)>8?"kecil":Math.max(a,b)>5?"sederhana-saiz":"besar-saiz";
-    gambar=el("div",{className:"kumpulan "+saiz+" bentuk-"+(G.bentuk++%BENTUK)});
+    gambar=el("div",{className:"kumpulan bentuk-"+(G.bentuk++%BENTUK)});
     for(let g=0;g<a;g++){
       const k=el("div",{className:"grp"});
       for(let j=0;j<b;j++){k.append(el("span",{className:"dot"}))}
       gambar.append(k);
     }
     gambar.setAttribute("aria-label",a+" kumpulan, "+b+" objek setiap kumpulan");
-    gambar=el("div",{},gambar,el("p",{className:"muted nota",textContent:a+" kumpulan, setiap satu ada "+b+" objek"}));
+    gambar=el("div",{className:"gambar"},gambar,el("p",{className:"muted nota",textContent:a+" kumpulan, setiap satu ada "+b+" objek"}));
   }
   const mulaPada=performance.now();
   const tamat=(nilai,tombol)=>{
@@ -177,7 +218,7 @@ function tanya(){
     const ok=!lewat&&nilai===betul;
     if(ok){G.betul++;G.bonusMasa+=had_-guna;nota.textContent="Betul! +2";nota.className="nota ok"}
     else{G.nyawa--;nota.textContent=(lewat?"Masa tamat! ":"Salah. ")+a+" × "+b+" = "+betul;nota.className="nota silap"}
-    nyawa.textContent="❤️".repeat(G.nyawa)||"0 nyawa";kira();
+    nyawa.textContent="❤️ "+G.nyawa;kira();bunyi(ok?"betul":"salah");
     if(tombol)tombol.className=ok?"betul":"salah";
     if(!ok&&pad)for(const c of pad.children)if(c.textContent===String(betul))c.className="betul";
     tmr=setTimeout(seterusnya,ok?700:1800);
@@ -204,7 +245,9 @@ function tanya(){
     pilihan(a,b).forEach(v=>pad.append(btn(String(v),e=>tamat(v,e.currentTarget))));
     jawab=pad;
   }
-  show(hud,el("div",{className:"bar"},fill),el("section",{className:"card"},q,gambar),nota,jawab,btn("Berhenti",berhenti));
+  hud.prepend(btn("✕",berhenti,"tutup"));hud.firstChild.setAttribute("aria-label","Berhenti");hud.firstChild.after(butangBunyi("tutup"));
+  show(hud,el("div",{className:"bar"},fill),el("section",{className:"card papan"},q,gambar),nota,el("div",{className:"jawapan"},jawab));
+  muatkan();
   const detik=()=>{
     const baki=Math.max(0,had_-(performance.now()-mulaPada)/1000);
     fill.style.transform="scaleX("+baki/had_+")";
@@ -220,22 +263,28 @@ function seterusnya(){
   if(++G.i<SOALAN)return tanya();
   const bonus=G.level*10;G.bonusLevel+=bonus;G.kunci=null;
   if(G.level===10)return akhir(true);
-  G.level++;
-  show(el("section",{className:"card"},el("h2",{textContent:"Level "+(G.level-1)+" selesai!"}),
-    el("p",{textContent:"Bonus naik level: +"+bonus}),el("div",{className:"besar",textContent:String(jumlah())}),
-    btn("Teruskan",mulaLevel,"pri")));
+  G.level++;bunyi("naik");
+  const siap=G.level-1;
+  show(gambarSkrin(failLevel(siap),"Level "+siap+" selesai! Tempoh menjawab semakin singkat dan soalan semakin sukar."),
+    el("p",{className:"nota",textContent:"Level "+siap+" selesai · bonus +"+bonus+" · markah "+jumlah()}),
+    el("p",{className:"muted tengah",textContent:"Level "+G.level+": "+terangLevel()}),
+    btn("Mula level "+G.level,()=>{sediaSoalan();tanya()},"pri"));
 }
 async function akhir(menang){
   const k=G.aras;G.kunci=null;
   const rekod=rekodKini("Tamat");
+  bunyi(menang?"menang":"kalah");
+  let kad;
+  const lihat=()=>{kad=[...app.childNodes];skrinRanking(k,()=>show(...kad))};
   const baris=(x,y)=>el("li",{},el("span",{textContent:x}),el("b",{textContent:y}));
   const status=el("p",{className:"muted",textContent:"Menyimpan markah..."});
-  const tempat=el("div");
-  show(el("section",{className:"card"},
-    el("h2",{textContent:menang?"Tahniah, semua level selesai!":"Nyawa habis di level "+G.level}),
-    el("div",{className:"besar",textContent:String(rekod.markah)}),
-    el("ol",{},baris("Jawapan betul ("+G.betul+" × 2)",String(G.betul*2)),baris("Bonus naik level",String(G.bonusLevel)),baris("Bonus masa terpantas",String(Math.round(G.bonusMasa))),baris("Jumlah masa menjawab",rekod.masa+" s")),
-    status,btn("Main lagi",menu,"pri")),tempat);
+  show(el("div",{className:"tamat"},
+    gambarSkrin(menang?failLevel(10):"gambar/game_over.png",menang?"Tahniah, semua level selesai!":"Game over. Tamat permainan."),
+    el("section",{className:"card"},
+      el("p",{className:"nota",textContent:menang?"Semua level selesai!":"Nyawa habis di level "+G.level}),
+      el("div",{className:"besar",textContent:String(rekod.markah)}),
+      el("ol",{className:"pecahan"},baris("Betul × 2",String(G.betul*2)),baris("Bonus level",String(G.bonusLevel)),baris("Bonus masa",String(Math.round(G.bonusMasa))),baris("Masa",rekod.masa+" s")),
+      status,el("div",{className:"g2"},btn("Main lagi",menu,"pri"),btn("🏆 5 terbaik",lihat)))));
   if(SHEET){
     const hantar=async()=>{
       status.textContent="Menyimpan ke Google Sheet...";
@@ -248,8 +297,6 @@ async function akhir(menang){
     await simpanMarkah(k,rekod);
     status.textContent="Aras "+ARAS[k];
   }
-  if(!status.isConnected)return;
-  tempat.append(kotakRanking(k));
 }
 document.addEventListener("keydown",e=>{if(G&&G.kunci&&!e.ctrlKey&&!e.metaKey)G.kunci(e)});
 window.__sr={janaSoalan,pilihan};
