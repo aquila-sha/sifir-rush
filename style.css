@@ -125,3 +125,37 @@ main>.tamat{flex:1 1 0}
   .tamat>.poster{flex:1;height:100%}
   .tamat>.card{flex:1;min-width:0;justify-content:center}
 }
+
+/* 10. Latar, banner dan logo (folder gambar/) */
+body{background:var(--latar) url("gambar/background.jpeg") center bottom/cover no-repeat}
+.card{background:rgb(255 253 254/.93);box-shadow:0 6px 18px rgb(74 53 96/.18)}
+.hud,.nota:not(:empty),main>.muted{background:rgb(255 253 254/.92);border-radius:999px;padding:3px 10px}
+main>.nota:not(:empty),main>.muted{align-self:center}
+.jawapan .papar,.jawapan .muted{background:rgb(255 253 254/.92)}
+.jawapan .papar{border-radius:14px 14px 0 0}
+main>.banner{flex:0 1 auto;min-height:60px;width:100%;max-height:30vh;object-fit:contain;filter:drop-shadow(0 4px 6px rgb(74 53 96/.3))}
+main>.logo{flex:1 1 0;min-height:0;width:100%;max-height:36vh;object-fit:contain}
+/* tablet dan komputer: paparan lebih besar */
+@media (min-width:700px) and (min-height:700px){
+  main{max-width:720px}
+  body{font-size:19px}
+  button,input{font-size:1.3rem;min-height:clamp(52px,6vh,68px)}
+  .g3 button{font-size:1.3rem}
+  button.tutup{min-height:44px;width:48px}
+  .hud{font-size:1.2rem}
+  .pilih button{font-size:2.6rem;min-height:clamp(70px,10vh,104px)}
+  .soalan{font-size:clamp(4rem,10vh,7rem)}
+}
+/* skrin lebar tetapi rendah: banner di kiri, borang di kanan */
+@media (min-width:640px) and (max-height:700px) and (orientation:landscape){
+  main:has(>.banner){max-width:1100px;flex-direction:row;align-items:center;justify-content:center}
+  main:has(>.banner)>.banner{flex:1;min-width:0;max-height:100%}
+  main:has(>.banner)>.card{flex:1;min-width:0;max-width:480px}
+}
+/* skrin melintang: gambar latar penuh di tengah, sisi diisi versi kabur */
+@media (orientation:landscape){
+  body{background:var(--latar)}
+  body::before,body::after{content:"";position:fixed;z-index:-1;background:url("gambar/background.jpeg") center/cover no-repeat}
+  body::before{inset:-30px;filter:blur(16px);z-index:-2}
+  body::after{inset:0;background-size:auto 100%}
+}
