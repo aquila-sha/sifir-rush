@@ -172,3 +172,53 @@ main>.logo{flex:1 1 0;min-height:0;width:100%;max-height:36vh;object-fit:contain
   .jawapan .g3 button{font-size:clamp(1.4rem,7vh,2.2rem);line-height:1}
   .jawapan .g3 button:nth-child(10),.jawapan .g3 button:nth-child(12){font-size:1.1rem}
 }
+
+/* 12. Animasi (padam bahagian ini jika mahu permainan tanpa gerakan) */
+@media (prefers-reduced-motion:no-preference){
+  /* menu: banner terapung, butang mula berdenyut */
+  main>.banner{animation:apung 3s ease-in-out infinite}
+  main:has(>.banner) .card>button.pri{animation:denyut 1.6s ease-out infinite}
+  .logo{animation:goyang 2.4s ease-in-out infinite}
+  /* soalan baharu: soalan, objek dan jawapan melompat masuk */
+  .soalan{animation:lompat .4s cubic-bezier(.3,1.6,.5,1) backwards}
+  .grp{animation:lompat .35s cubic-bezier(.3,1.6,.5,1) backwards}
+  .grp:nth-child(2n){animation-delay:.08s}
+  .grp:nth-child(3n){animation-delay:.16s}
+  .pilih button{animation:lompat .3s ease-out backwards}
+  .pilih button:nth-child(2){animation-delay:.05s}
+  .pilih button:nth-child(3){animation-delay:.1s}
+  .pilih button:nth-child(4){animation-delay:.15s}
+  /* betul melantun, salah bergegar */
+  .pilih button.betul{animation:lantun .5s ease}
+  .pilih button.salah{animation:gegar .45s ease}
+  .nota.ok,.nota.silap{animation:lompat .35s cubic-bezier(.3,1.8,.5,1)}
+  main:has(>.nota.ok) .soalan{animation:lantun .5s ease}
+  main:has(>.nota.silap)>.papan{animation:gegar .45s ease}
+  .bar i.genting{animation:kelip .5s ease-in-out infinite alternate}
+  /* gambar tamat level, markah dan ranking */
+  .poster{animation:lompat .6s cubic-bezier(.3,1.5,.5,1) backwards}
+  .besar{animation:lompat .5s .3s cubic-bezier(.3,1.8,.5,1) backwards}
+  li{animation:masuk .35s ease-out backwards}
+  li:nth-child(2){animation-delay:.08s}
+  li:nth-child(3){animation-delay:.16s}
+  li:nth-child(4){animation-delay:.24s}
+  li:nth-child(5){animation-delay:.32s}
+  /* konfeti bila naik level atau tamat semua level (bukan game over) */
+  main:has(.poster[src*="selesai"])::after{content:"";position:fixed;left:0;right:0;top:-100%;height:100%;z-index:5;pointer-events:none;
+    background:
+      radial-gradient(circle,#ff6fa5 6px,transparent 7px) 0 0/97px 131px,
+      radial-gradient(circle,#ffc531 5px,transparent 6px) 37px 53px/83px 113px,
+      radial-gradient(circle,#5ab0f5 6px,transparent 7px) 61px 17px/119px 149px,
+      radial-gradient(circle,#62c97f 4px,transparent 5px) 13px 89px/71px 101px,
+      radial-gradient(circle,#a97cf0 5px,transparent 6px) 79px 71px/109px 127px;
+    animation:konfeti 3s linear forwards}
+}
+@keyframes apung{50%{transform:translateY(-6px)}}
+@keyframes denyut{0%{box-shadow:0 0 0 0 rgb(111 75 181/.55)}100%{box-shadow:0 0 0 12px rgb(111 75 181/0)}}
+@keyframes goyang{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes lompat{from{opacity:0;transform:scale(.5)}}
+@keyframes lantun{30%{transform:scale(1.12)}60%{transform:scale(.95)}}
+@keyframes gegar{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes kelip{to{opacity:.4}}
+@keyframes masuk{from{opacity:0;transform:translateX(-20px)}}
+@keyframes konfeti{80%{opacity:1}to{transform:translateY(200%);opacity:0}}
