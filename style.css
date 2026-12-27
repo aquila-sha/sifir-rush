@@ -164,3 +164,11 @@ main>.logo{flex:1 1 0;min-height:0;width:100%;max-height:36vh;object-fit:contain
   body::before{inset:-30px;filter:blur(16px);z-index:-2}
   body::after{inset:0;background-size:auto 100%}
 }
+
+/* 11. Nombor besar pada pad nombor (aras sukar) */
+.jawapan .g3 button{font-size:clamp(1.7rem,min(11vw,5.2vh),3.2rem);line-height:1.1}
+.jawapan .g3 button:nth-child(10),.jawapan .g3 button:nth-child(12){font-size:clamp(1.1rem,min(6vw,3vh),1.8rem)}
+@media (max-height:500px) and (orientation:landscape){
+  .jawapan .g3 button{font-size:clamp(1.4rem,7vh,2.2rem);line-height:1}
+  .jawapan .g3 button:nth-child(10),.jawapan .g3 button:nth-child(12){font-size:1.1rem}
+}
